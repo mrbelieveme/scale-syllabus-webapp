@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
-<meta name="claude:search" content="SCALE SYLLABUS ist eine Lern-App für Jazz-Skalen. Man wählt eine Skala aus dem Dur-, Harmonisch-Moll- oder Melodisch-Moll-System, aus den Pentatoniken oder den symmetrischen Skalen und einen von 12 Grundtönen; eine Klaviatur über zwei Oktaven zeigt Akkordtöne, Skalentöne, Charaktertöne und Avoid-Töne. Dazu kommen Formel, Schritte, Funktion, Einsatz und die Modi derselben Muttertonleiter, sowie Abspielen von Skala, Akkord und Grundton einzeln oder gleichzeitig mit Klavier-, Rhodes- oder Sinus-Klang.">
+<meta name="claude:search" content="SCALE SYLLABUS ist eine Lern-App für Jazz-Skalen. Man wählt eine Skala aus dem Dur-, Harmonisch-Moll- oder Melodisch-Moll-System, aus den Pentatoniken oder den symmetrischen Skalen und einen von 12 Grundtönen; eine Klaviatur über zwei Oktaven zeigt Akkordtöne, Skalentöne, Charaktertöne und Avoid-Töne. Dazu kommen Formel, Schritte, Funktion, Einsatz und die Modi derselben Muttertonleiter, sowie Vorschläge, welche Skala über welchen Akkord passt, und Abspielen von Skala, Akkord und Grundton einzeln oder gleichzeitig mit Klavier-, Rhodes- oder Sinus-Klang.">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101112);--ink:light-dark(#141414,#ededed);--mut:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#e2e2e2,#2b2d30);--soft:light-dark(#f4f4f4,#1a1c1e);--chord:#3d5a80;--sc:#c9d6e3;--avoid:#b23a3a}
@@ -57,6 +57,9 @@ h2{font:700 clamp(28px,4.5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:18px 0
 .ladder .st.rt{box-shadow:0 0 0 3px var(--soft),0 0 0 5px #3d5a80}
 .ladder i{font-style:normal;font-size:12px;color:var(--mut);width:28px;text-align:center}
 .ladder i.h{color:var(--ink);font-weight:600}
+.mk{background:var(--soft);border-radius:12px;padding:14px 16px;display:grid;gap:12px;margin-top:4px}.mk .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:start}.mk .row b{font-size:14px;padding-top:8px}@media(max-width:600px){.mk .row{grid-template-columns:minmax(0,1fr)}}.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chips button{min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-size:14px}.chips button.on{background:var(--chord);color:#fff;border-color:var(--chord)}.grp{font-size:12px;color:var(--mut);margin:0 2px 0 8px}.grp:first-child{margin-left:0}.nx{font-size:14px;color:var(--mut);margin-left:10px}.nx em{font-style:normal;font-weight:600;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}.card.first{border:2px solid var(--chord)}.card.dim{opacity:.6}.card .ch{display:flex;flex-direction:column;gap:4px}.card .ch b{font:700 20px/1.1 "Space Grotesk",sans-serif}.tag{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft)}.card.first .tag{background:var(--chord);color:#fff}.card p{margin:0;font-size:14px;color:var(--mut)}.mini svg{width:100%;height:auto;display:block}.open{align-self:flex-start;background:none;border:0;padding:4px 0;min-height:32px;font-weight:600;color:var(--chord);font-size:14px}
+.fit{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;font-size:14px;margin:2px 0}.fit.first{border-color:var(--chord);font-weight:600}
 .play{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 0}.play .go{background:var(--chord);color:#fff;border-color:var(--chord);min-width:150px}.play .go.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.play .go:disabled{opacity:.4;cursor:default}.opts{display:flex;gap:6px;flex-wrap:wrap}.opts button[aria-pressed=true]{background:var(--soft);border-color:var(--chord);box-shadow:inset 0 0 0 1px var(--chord)}.opts button[aria-pressed=true]::before{content:'✓ ';color:var(--chord)}.play{align-items:flex-start}.pcol{display:flex;flex-direction:column;gap:6px}.sndsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.sndsel select{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
 .play button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .play button.on{background:var(--chord);color:#fff;border-color:var(--chord)}
@@ -79,6 +82,7 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 <nav id="nav"></nav>
 <main>
 <div class="roots" id="roots"></div>
+<div id="sv">
 <h2 id="title"></h2>
 <p class="sub" id="sub"></p>
 <div class="kb"><div id="kb"></div>
@@ -100,6 +104,8 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 </div>
 <div class="facts" id="facts"></div>
 <div id="family"></div>
+</div>
+<div id="cv" hidden></div>
 <p class="note">Deutsche Notennamen: H = engl. B, B = engl. Bb. Schritte: H = Halbton, G = Ganzton, 3H = kleine Terz, 4H = große Terz. Intervalle von Nicht-Akkordtönen stehen als Optionstöne (9, 11, 13). Klavier- und Rhodes-Samples: <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> (Frank Wen), Lizenz CC BY 3.0.</p>
 </main></div>
 <script>
@@ -165,6 +171,61 @@ function spell(root,t){const x=tok(t),l=(root.l+x.l)%7,pc=(LPC[root.l]+root.a+x.
 const rpc=r=>(LPC[r.l]+r.a+12)%12;
 const TENS={'2':'9','b2':'b9','#2':'#9','4':'11','#4':'#11','b6':'b13','6':'13'};
 
+
+/* ---------- Akkord → Skala ---------- */
+// r: [Skala-ID, Etikett, Begründung, Überschreibung {ct,av}]
+const R=(id,tag,txt,o)=>({id,tag,txt,o:o||{}});
+const SUS={ct:'1 4 5 b7',av:''},SUSB9={ct:'1 b2 4 5 b7',av:''};
+const CHS=[
+ {g:'Dur',list:[
+  {k:'maj7',ctx:[
+   {n:'als I (Tonika)',key:['1','Dur'],why:(R,K)=>`${R}maj7 ist die Tonika von ${K}-Dur.`,r:[R('ion','1. Wahl','Die Tonika-Skala. Die 4 reibt mit der Terz, nur im Durchgang spielen.'),R('lyd','Farbe','#11 statt 4: kein Avoid-Ton, klingt offen und modern.'),R('pdur','Einfach','Keine Halbtonschritte, keine Avoid-Töne: klingt sofort richtig.'),R('hdur','Farbe','Die b6 bringt eine dunkle Farbe in den Dur-Akkord.')]},
+   {n:'als IV oder bVI',key:['5','Dur'],why:(R,K)=>`${R}maj7 ist hier die IV in ${K}-Dur (oder bVI in Moll).`,r:[R('lyd','1. Wahl','Als IV- oder bVI-Akkord ist die #11 leitereigen.'),R('pdur','Einfach','Keine Avoid-Töne.'),R('ion','Eher nicht','Klingt nach Tonika, die 4 reibt und passt nicht zur Tonart.')]}]},
+  {k:'maj7#11',ctx:[{n:'',why:R=>`Die #11 steht schon im Akkord.`,r:[R('lyd','1. Wahl','Enthält die #11 und keinen Avoid-Ton.'),R('hm6','Farbe','Lydisch mit #9: exotischer.'),R('mm3','Farbe','Lydisch mit zusätzlicher #5.')]}]},
+  {k:'maj7b6',ctx:[{n:'',why:R=>`Große Septime und b6 zugleich.`,r:[R('hdur','1. Wahl','Einzige Skala mit großer 7 und b6.')]}]},
+  {k:'maj7#5',ctx:[{n:'',why:R=>`Übermäßige Quinte mit großer Septime.`,r:[R('mm3','1. Wahl','Lydisch #5: #11 und #5 ohne Avoid-Ton.'),R('aug','Alternative','Symmetrische Skala mit #9, 3, #5 und 7.'),R('hm3','Alternative','Ionisch #5: mit 4 statt #11, die 4 nur im Durchgang.')]}]},
+  {k:'6',ctx:[{n:'',why:R=>`Dur-Sextakkord, meist als Tonika.`,r:[R('pdur','1. Wahl','Enthält genau 1, 3, 5 und 6, dazu die 9.'),R('ion','Alternative','Mit 4 und 7, die 4 nur im Durchgang.'),R('dblues','Farbe','Dur-Blues mit b3 als Blue Note.')]}]}]},
+ {g:'Dominant',list:[
+  {k:'7',ctx:[
+   {n:'nach Dur',key:['4','Dur'],next:['4','maj7'],why:(R,K,N)=>`${R}7 ist die Dominante (V7) von ${K}-Dur und löst nach ${N} auf.`,r:[R('mix','1. Wahl','Töne der Dur-Tonleiter, in der der Akkord die V. Stufe ist. Die 4 nur im Durchgang.'),R('mm7','Mehr Spannung','Alle Optionstöne alteriert (b9, #9, b5, b13): starker Zug zur Tonika.'),R('htgt','Alternative','b9 und #9 mit natürlicher 13, typisch über 13b9.'),R('mm4','Farbe','#11 statt 4: offen, kein Avoid-Ton.')]},
+   {n:'nach Moll',key:['4','Moll'],next:['4','m6'],why:(R,K,N)=>`${R}7 ist die Dominante (V7) von ${K}-Moll. Die Skala sollte b9 und b13 aus ${K}-Moll enthalten.`,r:[R('hm5','1. Wahl','Aus harmonisch Moll: b9 und b13 passen genau zur Moll-Tonika.'),R('mm7','Mehr Spannung','Enthält b9 und b13 und zusätzlich #9 und b5.'),R('htgt','Alternative','b9 und #9, aber die natürliche 13 reibt mit der Moll-Tonika.'),R('mm5','Weicher','Natürliche 9, nur die b13 deutet Moll an.')]},
+   {n:'löst nicht auf',why:R=>`${R}7 löst nicht als Dominante auf, z. B. als IV7, bVII7 oder Tritonus-Substitut.`,r:[R('mm4','1. Wahl','#11 statt 4: schwebt, ohne zur Auflösung zu drängen.'),R('mix','Alternative','Klassischer Dominantklang, die 4 nur im Durchgang.'),R('pdom','Einfach','Terz und Septime klar, keine Avoid-Töne.')]},
+   {n:'Blues',why:R=>`${R}7 im Blues: Dur-Akkord mit Moll-Melodik.`,r:[R('blues','1. Wahl','b3 und b5 als Blue Notes über dem Dur-Akkord.'),R('mix','Alternative','Akkordnah, gut zum Mischen mit der Blues-Skala.'),R('pmol','Einfach','Fünf Töne, klingt sofort nach Blues.'),R('dblues','Farbe','Dur-Blues: freundlicher, mit 6.')]}]},
+  {k:'7#11',ctx:[{n:'',why:R=>`Die #11 steht schon im Akkord.`,r:[R('mm4','1. Wahl','Lydisch b7: #11 mit natürlicher 9 und 13.'),R('wt','Alternative','Ganzton: #11 und zusätzlich #5.'),R('htgt','Mehr Spannung','#11 mit b9 und #9.')]}]},
+  {k:'7b13',ctx:[{n:'',why:R=>`Die b13 deutet meist eine Moll-Tonika an.`,r:[R('mm5','1. Wahl','Natürliche 9 mit b13.'),R('hm5','Alternative','b9 und b13, ganz im Moll-Klang.'),R('pb6','Einfach','Fünf Töne mit 3 und b13.')]}]},
+  {k:'7#5',ctx:[{n:'',why:R=>`Übermäßige Dominante.`,r:[R('wt','1. Wahl','Ganzton: #5 mit natürlicher 9.'),R('mm7','Mehr Spannung','#5 (b13) mit b9 und #9.')]}]},
+  {k:'7b9',ctx:[{n:'',why:R=>`Die b9 steht schon im Akkord.`,r:[R('htgt','1. Wahl','b9 und #9 mit natürlicher 13, symmetrisch.'),R('hm5','In Moll','b9 mit b13, wenn der Akkord nach Moll auflöst.'),R('mm7','Mehr Spannung','b9 mit #9, b5 und b13.')]}]},
+  {k:'7alt',ctx:[{n:'',why:R=>`Alterierte Dominante: b9, #9, b5 und b13.`,r:[R('mm7','1. Wahl','Enthält alle vier Alterationen.'),R('htgt','Alternative','b9, #9, #11 mit natürlicher 13.'),R('blues','Farbe','Blues-Skala, die #9 klingt als b3.')]}]},
+  {k:'7sus4',ctx:[{n:'',why:R=>`Dominante ohne Terz, die 4 ist Akkordton.`,r:[R('sus','1. Wahl','Ohne Terz, keine Reibung mit der 4.'),R('mix','Alternative','Mit 3, die nur im Durchgang klingt.',{ct:'1 4 5 b7',av:'3'}),R('mm2','Bei sus b9','Dorisch b2 über 7sus4b9.',SUSB9),R('phr','Bei sus b9','Phrygisch über 7sus4b9, dunkler mit b13.',SUSB9)]}]}]},
+ {g:'Moll',list:[
+  {k:'m7',ctx:[
+   {n:'als ii',key:['b7','Dur'],next:['4','7'],why:(R,K,N)=>`${R}m7 ist die ii in ${K}-Dur, gefolgt von ${N}.`,r:[R('dor','1. Wahl','II. Stufe der Dur-Tonart. Die 6 ist Charakterton, kein Avoid.'),R('pmol','Einfach','Moll-Pentatonik: keine Avoid-Töne.'),R('blues','Farbe','Blue Note b5 für Blues-Feeling.'),R('aeo','Eher nicht','Die b6 passt nicht zur Dur-Tonart und reibt über m7.')]},
+   {n:'als iii',key:['b6','Dur'],why:(R,K)=>`${R}m7 ist die iii in ${K}-Dur.`,r:[R('phr','1. Wahl','III. Stufe der Dur-Tonart: b2 und b6 sind leitereigen, aber Avoid.'),R('pmol','Einfach','Umgeht b2 und b6 ganz.'),R('dor','Eher nicht','Klingt heller, die 6 passt nicht zur Tonart.')]},
+   {n:'als vi',key:['b3','Dur'],why:(R,K)=>`${R}m7 ist die vi in ${K}-Dur (Tonika-Parallele).`,r:[R('aeo','1. Wahl','VI. Stufe der Dur-Tonart: die b6 ist leitereigen, aber Avoid.'),R('pmol','Einfach','Umgeht die b6.'),R('dor','Alternative','Heller, mit 6 statt b6.')]},
+   {n:'Moll-Tonika',why:R=>`${R}m7 als stehender Moll-Akkord oder modaler Vamp.`,r:[R('dor','1. Wahl','Der Standard im modalen Jazz, kein Avoid-Ton.'),R('pmol','Einfach','Fünf Töne, keine Avoid-Töne.'),R('pm6','Farbe','m6-Pentatonik betont die dorische 6.'),R('blues','Farbe','Blue Note b5.')]}]},
+  {k:'m6',ctx:[{n:'',why:R=>`Moll-Tonika mit großer Sexte.`,r:[R('mm1','1. Wahl','Melodisch Moll: 6 und 7, kein Avoid-Ton.'),R('pm6','Einfach','Enthält genau 1, b3, 5, 6 plus 4.'),R('dor','Alternative','Mit b7 statt 7.')]}]},
+  {k:'mMaj7',ctx:[{n:'',why:R=>`Moll-Akkord mit großer Septime.`,r:[R('mm1','1. Wahl','Melodisch Moll: große 6 und 7.'),R('hm1','Alternative','Harmonisch Moll: mit b6, klassischer Klang.')]}]}]},
+ {g:'Halbvermindert',list:[
+  {k:'m7b5',ctx:[
+   {n:'als ii in Moll',key:['b7','Moll'],next:['4','7b9'],why:(R,K,N)=>`${R}m7b5 ist die iiø in ${K}-Moll, gefolgt von ${N}.`,r:[R('mm6','1. Wahl','Lokrisch #2: natürliche 9 statt b2, kein Avoid-Ton.'),R('hm2','Alternative','Lokrisch 6 aus harmonisch Moll, die b2 nur im Durchgang.'),R('loc','Alternative','Lokrisch, die b2 nur im Durchgang.')]},
+   {n:'als vii in Dur',key:['b2','Dur'],why:(R,K)=>`${R}m7b5 ist die vii in ${K}-Dur.`,r:[R('loc','1. Wahl','VII. Stufe der Dur-Tonart, die b2 nur im Durchgang.'),R('mm6','Farbe','Natürliche 9 statt b2.')]}]}]},
+ {g:'Vermindert',list:[
+  {k:'°7',ctx:[{n:'',why:R=>`Verminderter Septakkord.`,r:[R('gtht','1. Wahl','Ganzton-Halbton: über jedem Akkordton ein Ganzton.'),R('hm7','Als Dominante','vii°7 aus harmonisch Moll, wenn der Akkord als V7b9 wirkt.')]}]}]}
+];
+const CHL=[];CHS.forEach(g=>g.list.forEach(c=>CHL.push(c)));
+function cnotes(r,m,o){const ct=(o.ct||m.ct.join(' ')).split(' '),av=o.av!==undefined?(o.av?o.av.split(' '):[]):m.av;
+ return m.deg.map(t=>{const n={t,sp:spell(r,t),semi:tok(t).s,chord:ct.includes(t),avoid:av.includes(t),char:m.ch.includes(t)};n.lab=t.includes('=')?t.split('=')[1]:n.chord?t:(TENS[t]||t);return n})}
+function renderChord(){const r=st.root,rn=nm(r.l,r.a),p0=rpc(r);
+ const c=CHL.find(x=>x.k===st.ch)||CHL[5];const ci=Math.min(st.ctx|0,c.ctx.length-1),cx=c.ctx[ci];
+ const sp=t=>{const x=spell(r,t);return nm(x.l,x.a)};
+ let K=cx.key?sp(cx.key[0]):'';if(cx.key&&cx.key[1]==='Moll')K=K[0].toLowerCase()+K.slice(1);const N=cx.next?sp(cx.next[0])+cx.next[1]:'';
+ $('cv').innerHTML=`<h2>${rn}${c.k}${N?` → ${N}`:''}</h2><p class="sub">${cx.why(rn+'',K,N)}</p>
+ <div class="mk"><div class="row"><b>Akkord</b><div class="chips">${CHS.map(g=>`<span class="grp">${g.g}</span>`+g.list.map(x=>`<button data-ch="${x.k}" class="${x.k===c.k?'on':''}">${rn}${x.k}</button>`).join('')).join('')}</div></div>
+ ${c.ctx.length>1?`<div class="row"><b>Wohin geht der Akkord?</b><div class="chips">${c.ctx.map((x,i)=>`<button data-ctx="${i}" class="${i===ci?'on':''}">${x.n}</button>`).join('')}${cx.key?`<span class="nx">Tonart: <em>${K}-${cx.key[1]}</em></span>`:''}</div></div>`:''}</div>
+ <h4>Passende Skalen</h4><div class="cards">${cx.r.map((x,i)=>{const m=ALL.find(s=>s.id===x.id);return`<div class="card ${i==0?'first':''} ${x.tag==='Eher nicht'?'dim':''}"><div class="ch"><span class="tag">${x.tag}</span><b>${rn} ${m.name}</b></div><div class="mini">${keyboard(p0,cnotes(r,m,x.o),'iv')}</div><p>${x.txt}</p><button class="open" data-open="${m.id}">Skala öffnen →</button></div>`}).join('')}</div>`;
+}
+function fits(id){const out=[];CHL.forEach(c=>c.ctx.forEach((cx,i)=>{const j=cx.r.findIndex(x=>x.id===id);if(j>-1&&cx.r[j].tag!=='Eher nicht')out.push({k:c.k,i,n:cx.n,first:j===0})}));return out}
+
 /* ---------- Zustand ---------- */
 const DEFROOT=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
 const ENH={1:[0,1],3:[1,1],6:[4,-1],8:[4,1],10:[5,1]};
@@ -176,9 +237,12 @@ function render(){
  const notes=m.deg.map(t=>({t,sp:spell(r,t),semi:tok(t).s,chord:m.ct.includes(t),avoid:m.av.includes(t),char:m.ch.includes(t)}));
  notes.forEach(n=>n.lab=n.t.includes('=')?n.t.split('=')[1]:n.chord?n.t:(TENS[n.t]||n.t));
  // Navigation
- $('nav').innerHTML=SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
+ const tool=st.view==='chord';
+ $('nav').innerHTML=`<section><h3>Werkzeuge</h3><button data-tool="chord" class="${tool?'on':''}"><span>→</span>Akkord → Skala</button></section>`+SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${!tool&&x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
  // Grundtöne
  $('roots').innerHTML=DEFROOT.map(([l,a])=>{const pc=(LPC[l]+a+12)%12;return`<button data-l="${l}" data-a="${a}" class="${pc===p0?'on':''}">${pc===p0?rn:nm(l,a)}</button>`}).join('')+(ENH[p0]||r.a!==DEFROOT[p0][1]||r.l!==DEFROOT[p0][0]?`<button class="enh" id="enh">enharmonisch</button>`:'');
+ $('sv').hidden=tool;$('cv').hidden=!tool;
+ if(tool){renderChord();cur={notes,p0,m};try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){};return}
  // Titel
  $('title').textContent=`${rn} ${m.name}`;
  let sub=`Akkord: ${rn}${m.chord}`;
@@ -198,7 +262,8 @@ function render(){
   ['Charakterton',m.ch.length?notes.filter(n=>m.ch.includes(n.t)).map(n=>`${n.sp.name} (${n.lab})${n.avoid?' – definiert den Modus, über dem Akkord aber Avoid':''}`).join(', '):'–'],
   ['Avoid-Ton',list(n=>n.avoid)],
   ['Auch genannt',m.alt||'–'],
-  ['Typischer Einsatz',m.use,1]
+  ['Typischer Einsatz',m.use,1],
+  ['Passt über',(fits(m.id).map(f=>`<button class="fit${f.first?' first':''}" data-fit="${f.k}" data-fi="${f.i}">${rn}${f.k}${f.n?' ('+f.n+')':''}</button>`).join(' '))||'–',1]
  ].map(([k,v,w])=>`<div class="${w?'wide':''}"><b>${k}</b><p>${v}</p></div>`).join('');
  // Familie
  if(m.st){const pr=m._par;const md=m.sys.mother.split(' ');
@@ -283,7 +348,12 @@ function stopDrone(){stopPlay()}
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.id){st.id=b.dataset.id;stopPlay();render()}
+ if(b.dataset.id){st.id=b.dataset.id;st.view='scale';stopPlay();render();scrollTo(0,0)}
+ else if(b.dataset.tool){st.view='chord';stopPlay();render();scrollTo(0,0)}
+ else if(b.dataset.ch){st.ch=b.dataset.ch;st.ctx=0;render()}
+ else if(b.dataset.ctx!==undefined){st.ctx=+b.dataset.ctx;render()}
+ else if(b.dataset.open){st.id=b.dataset.open;st.view='scale';render();scrollTo(0,0)}
+ else if(b.dataset.fit){st.view='chord';st.ch=b.dataset.fit;st.ctx=+b.dataset.fi;stopPlay();render();scrollTo(0,0)}
  else if(b.dataset.fam){st.id=b.dataset.fam;const nr={l:+b.dataset.l,a:+b.dataset.a};if(rpc(nr)!==rpc(st.root))stopDrone();st.root=nr;render()}
  else if(b.dataset.l!==undefined&&b.closest('#roots')){const nr={l:+b.dataset.l,a:+b.dataset.a};if(rpc(nr)!==rpc(st.root))stopDrone();st.root=nr;render()}
  else if(b.dataset.op){st.ops={...(st.ops||{scale:1})};st.ops[b.dataset.op]=st.ops[b.dataset.op]?0:1;if(sess)stopPlay();uiPlay();try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){}}

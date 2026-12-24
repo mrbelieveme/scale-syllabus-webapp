@@ -12,6 +12,7 @@ Auf dem iPad/iPhone in Safari: Teilen → „Zum Home-Bildschirm“.
 - Formel, Schrittfolge, Funktion, Charakter- und Avoid-Ton, typischer Einsatz
 - Alle Modi derselben Muttertonleiter in einer Tabelle, anklickbar
 - Abspielen: Grundton (Bordun), Akkord, Skala – einzeln oder kombiniert; Klang Klavier, Rhodes oder Sinus
+- Akkord → Skala: Akkordtyp und Kontext wählen (z. B. G7 nach Moll), passende Skalen als Rangliste mit Begründung; in jeder Skala „Passt über“
 - Läuft nach dem ersten Laden auch offline
 
 ## Technik
