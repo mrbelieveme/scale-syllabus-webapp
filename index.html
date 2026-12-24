@@ -57,7 +57,7 @@ h2{font:700 clamp(28px,4.5vw,44px)/1.05 "Space Grotesk",sans-serif;margin:18px 0
 .ladder .st.rt{box-shadow:0 0 0 3px var(--soft),0 0 0 5px #3d5a80}
 .ladder i{font-style:normal;font-size:12px;color:var(--mut);width:28px;text-align:center}
 .ladder i.h{color:var(--ink);font-weight:600}
-.play{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 0}.play .go{background:var(--chord);color:#fff;border-color:var(--chord);min-width:150px}.play .go.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.play .go:disabled{opacity:.4;cursor:default}.opts{display:flex;gap:6px;flex-wrap:wrap}.opts button[aria-pressed=true]{background:var(--soft);border-color:var(--chord);box-shadow:inset 0 0 0 1px var(--chord)}.opts button[aria-pressed=true]::before{content:'✓ ';color:var(--chord)}.snd{align-items:center}.snd span{font-size:13px;color:var(--mut)}.snd button{min-height:36px;padding:0 12px;font-size:14px}.snd button[aria-pressed=true]::before{content:''}
+.play{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 0}.play .go{background:var(--chord);color:#fff;border-color:var(--chord);min-width:150px}.play .go.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.play .go:disabled{opacity:.4;cursor:default}.opts{display:flex;gap:6px;flex-wrap:wrap}.opts button[aria-pressed=true]{background:var(--soft);border-color:var(--chord);box-shadow:inset 0 0 0 1px var(--chord)}.opts button[aria-pressed=true]::before{content:'✓ ';color:var(--chord)}.play{align-items:flex-start}.pcol{display:flex;flex-direction:column;gap:6px}.sndsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.sndsel select{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
 .play button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 .play button.on{background:var(--chord);color:#fff;border-color:var(--chord)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:20px 0}
@@ -88,16 +88,14 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 <span><svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="#b23a3a"/></svg>Avoid-Ton</span>
 </div></div>
 <div class="play">
+<div class="pcol">
 <button id="play" class="go" aria-label="Abspielen">▶&nbsp; Abspielen</button>
+<label class="sndsel">Klang <select id="snd" aria-label="Klang"><option value="piano">Klavier</option><option value="rhodes">Rhodes</option><option value="sine">Sinus</option></select></label>
+</div>
 <div class="opts" role="group" aria-label="Was abspielen">
 <button data-op="drone" aria-pressed="false">Grundton</button>
 <button data-op="chord" aria-pressed="false">Akkord</button>
 <button data-op="scale" aria-pressed="true">Skala</button>
-</div>
-<div class="opts snd" role="group" aria-label="Klang"><span>Klang:</span>
-<button data-snd="piano">Klavier</button>
-<button data-snd="rhodes">Rhodes</button>
-<button data-snd="sine">Sinus</button>
 </div>
 </div>
 <div class="facts" id="facts"></div>
@@ -268,7 +266,7 @@ function sine(out,k,t0,dur,vel){const c=ac,o=c.createOscillator(),g=c.createGain
 function voice(out,k,t0,dur,vel){const snd=st.snd||'rhodes';if(snd==='sine')return sine(out,k,t0,dur,vel);return sampler(snd,out,k,t0,dur,vel)}
 function stopPlay(){if(!sess)return;const s=sess;sess=null;clearTimeout(s.tm);try{s.out.gain.cancelScheduledValues(ac.currentTime);s.out.gain.setTargetAtTime(0,ac.currentTime,.06);s.drone.forEach(o=>o.stop(ac.currentTime+.4));setTimeout(()=>s.out.disconnect(),600)}catch(e){}uiPlay()}
 function uiPlay(){const b=$('play'),ops=st.ops||{scale:1};b.classList.toggle('on',!!sess);b.innerHTML=sess?'■&nbsp; Stopp':'▶&nbsp; Abspielen';b.disabled=!sess&&!ops.scale&&!ops.chord&&!ops.drone;
- document.querySelectorAll('.opts button[data-op]').forEach(x=>x.setAttribute('aria-pressed',!!ops[x.dataset.op]));document.querySelectorAll('.opts button[data-snd]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.snd===(st.snd||'rhodes')))}
+ document.querySelectorAll('.opts button[data-op]').forEach(x=>x.setAttribute('aria-pressed',!!ops[x.dataset.op]));$('snd').value=st.snd||'rhodes'}
 function play(){const c=A(),ops=st.ops||{scale:1},t=c.currentTime+.08,out=c.createGain();out.gain.value=1;
  const comp=c.createDynamicsCompressor();out.connect(comp).connect(c.destination);
  sess={out,drone:[],tm:0};const step=.34,p0=cur.p0;let len=0;
@@ -279,6 +277,7 @@ function play(){const c=A(),ops=st.ops||{scale:1},t=c.currentTime+.08,out=c.crea
  if(ops.drone){[p0-24,p0-17].forEach((k,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(k);g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(i?.05:.08,t,.15);o.connect(g).connect(out);o.start(t);sess.drone.push(o)})}
  if(len&&!(ops.drone&&!ops.scale&&!ops.chord))sess.tm=setTimeout(stopPlay,len*1000+200);
  uiPlay()}
+$('snd').onchange=e=>{st.snd=e.target.value;if(sess)stopPlay();uiPlay();if(st.snd!=='sine'){try{A();loadSet(st.snd)}catch(err){}}try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(err){}};
 $('play').onclick=async()=>{try{if(sess)return stopPlay();A();const snd=st.snd||'rhodes';if(snd!=='sine'&&!BUF[snd]?.[60]){const b=$('play');b.disabled=true;b.innerHTML='Lädt …';await loadSet(snd);b.disabled=false}play()}catch(e){uiPlay()}};
 function stopDrone(){stopPlay()}
 
@@ -287,7 +286,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.id){st.id=b.dataset.id;stopPlay();render()}
  else if(b.dataset.fam){st.id=b.dataset.fam;const nr={l:+b.dataset.l,a:+b.dataset.a};if(rpc(nr)!==rpc(st.root))stopDrone();st.root=nr;render()}
  else if(b.dataset.l!==undefined&&b.closest('#roots')){const nr={l:+b.dataset.l,a:+b.dataset.a};if(rpc(nr)!==rpc(st.root))stopDrone();st.root=nr;render()}
- else if(b.dataset.snd){st.snd=b.dataset.snd;if(sess)stopPlay();uiPlay();if(st.snd!=='sine'){try{A();loadSet(st.snd)}catch(e){}}try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){}}
  else if(b.dataset.op){st.ops={...(st.ops||{scale:1})};st.ops[b.dataset.op]=st.ops[b.dataset.op]?0:1;if(sess)stopPlay();uiPlay();try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){}}
  else if(b.id==='enh'){const p=rpc(st.root),d=DEFROOT[p],en=ENH[p];const isDef=st.root.l===d[0]&&st.root.a===d[1];const t=isDef&&en?en:d;st.root={l:t[0],a:t[1]};render()}
 });
