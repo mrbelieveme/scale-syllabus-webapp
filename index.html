@@ -238,7 +238,7 @@ function render(){
  notes.forEach(n=>n.lab=n.t.includes('=')?n.t.split('=')[1]:n.chord?n.t:(TENS[n.t]||n.t));
  // Navigation
  const tool=st.view==='chord';
- $('nav').innerHTML=`<section><h3>Werkzeuge</h3><button data-tool="chord" class="${tool?'on':''}"><span>→</span>Akkord → Skala</button></section>`+SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${!tool&&x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
+ $('nav').innerHTML=`<section><h3>Werkzeuge</h3><button data-tool="chord" class="${tool?'on':''}">Akkord → Skala</button></section>`+SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${!tool&&x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
  // Grundtöne
  $('roots').innerHTML=DEFROOT.map(([l,a])=>{const pc=(LPC[l]+a+12)%12;return`<button data-l="${l}" data-a="${a}" class="${pc===p0?'on':''}">${pc===p0?rn:nm(l,a)}</button>`}).join('')+(ENH[p0]||r.a!==DEFROOT[p0][1]||r.l!==DEFROOT[p0][0]?`<button class="enh" id="enh">enharmonisch</button>`:'');
  $('sv').hidden=tool;$('cv').hidden=!tool;
