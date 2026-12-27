@@ -7,12 +7,13 @@ Auf dem iPad/iPhone in Safari: Teilen → „Zum Home-Bildschirm“.
 
 ## Funktionen
 - 35 Skalen: Dur-, Harmonisch-Moll- und Melodisch-Moll-System (je 7 Modi), Pentatoniken & Blues, symmetrische Skalen (HTGT, GTHT, Ganzton, übermäßig), Harmonisch Dur, Spanische Achtton-Skala, Sus-Skala
-- Transposition in alle Tonarten mit korrekter (deutscher) Schreibweise, enharmonische Umschaltung
+- Transposition in alle Tonarten mit korrekter (deutscher) Schreibweise, mit Bb statt B, enharmonische Umschaltung
 - Klaviatur über zwei Oktaven: Akkordtöne, übrige Skalentöne, Charaktertöne und Avoid-Töne farbig, Intervalle in jedem Punkt
 - Formel, Schrittfolge, Funktion, Charakter- und Avoid-Ton, typischer Einsatz
 - Alle Modi derselben Muttertonleiter in einer Tabelle, anklickbar
 - Abspielen: Grundton (Bordun), Akkord, Skala – einzeln oder kombiniert; Klang Klavier, Rhodes oder Sinus
 - Akkord → Skala: Akkordtyp und Kontext wählen (z. B. G7 nach Moll), passende Skalen als Rangliste mit Begründung; in jeder Skala „Passt über“
+- Progressionen: ii–V–I in Dur und Moll, Turnarounds, Tritonus-Substitut und Blues in allen Tonarten; pro Akkord wählbare Skala und Leittöne, Abspielen mit Tempo und Schleife
 - Läuft nach dem ersten Laden auch offline
 
 ## Technik

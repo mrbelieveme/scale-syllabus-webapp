@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
-<meta name="claude:search" content="SCALE SYLLABUS ist eine Lern-App für Jazz-Skalen. Man wählt eine Skala aus dem Dur-, Harmonisch-Moll- oder Melodisch-Moll-System, aus den Pentatoniken oder den symmetrischen Skalen und einen von 12 Grundtönen; eine Klaviatur über zwei Oktaven zeigt Akkordtöne, Skalentöne, Charaktertöne und Avoid-Töne. Dazu kommen Formel, Schritte, Funktion, Einsatz und die Modi derselben Muttertonleiter, sowie Vorschläge, welche Skala über welchen Akkord passt, und Abspielen von Skala, Akkord und Grundton einzeln oder gleichzeitig mit Klavier-, Rhodes- oder Sinus-Klang.">
+<meta name="claude:search" content="SCALE SYLLABUS ist eine Lern-App für Jazz-Skalen. Man wählt eine Skala aus dem Dur-, Harmonisch-Moll- oder Melodisch-Moll-System, aus den Pentatoniken oder den symmetrischen Skalen und einen von 12 Grundtönen; eine Klaviatur über zwei Oktaven zeigt Akkordtöne, Skalentöne, Charaktertöne und Avoid-Töne. Dazu kommen Formel, Schritte, Funktion, Einsatz und die Modi derselben Muttertonleiter, sowie Vorschläge, welche Skala über welchen Akkord passt, fertige Progressionen (ii-V-I in Dur und Moll, Turnarounds, Tritonus-Substitut, Blues) mit Skalen pro Akkord zum Üben, und Abspielen von Skala, Akkord und Grundton einzeln oder gleichzeitig mit Klavier-, Rhodes- oder Sinus-Klang.">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101112);--ink:light-dark(#141414,#ededed);--mut:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#e2e2e2,#2b2d30);--soft:light-dark(#f4f4f4,#1a1c1e);--chord:#3d5a80;--sc:#c9d6e3;--avoid:#b23a3a}
@@ -76,6 +76,10 @@ tr.on td{background:var(--soft);font-weight:600}
 td button{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mut);margin-top:24px}
+.pk{background:var(--soft);border-radius:12px;padding:12px 16px;display:grid;gap:10px}.pk>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;align-items:center}.pk b{font-size:14px}@media(max-width:600px){.pk>div{grid-template-columns:minmax(0,1fr)}}
+.popt{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;min-height:44px;font-size:14px}.popt label{display:flex;gap:8px;align-items:center;min-height:44px}.popt input{accent-color:var(--chord)}.popt input[type=range]{width:170px}.popt input[type=checkbox]{width:20px;height:20px;margin:0}.popt output{min-width:2em;font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:16px 0 0}.bars div{border:2px solid var(--line);border-radius:6px;padding:6px 10px;font-weight:600}.bars div.now{background:var(--chord);border-color:var(--chord);color:#fff}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;margin-top:16px}.pcd{border:2px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.pcd.now{border-color:var(--chord);box-shadow:0 0 0 2px var(--chord)}.pcd .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pcd .t b{font:700 24px/1.1 "Space Grotesk",sans-serif}.pcd .t span,.pcd .g{color:var(--mut)}.pcd .s{font-weight:600}.pcd svg{width:100%;max-width:340px;height:auto;display:block}.pcd .g{font-size:13px}.pcd .g b{color:var(--ink)}.pcd .chips{gap:5px}.pcd .chips button{padding:0 9px;font-size:13px}
 </style></head><body>
 <header><div><h1>SCALE SYLLABUS</h1><p>Jazz-Skalen systematisch, in allen Tonarten</p></div></header>
 <div class="wrap">
@@ -106,7 +110,8 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 <div id="family"></div>
 </div>
 <div id="cv" hidden></div>
-<p class="note">Deutsche Notennamen: H = engl. B, B = engl. Bb. Schritte: H = Halbton, G = Ganzton, 3H = kleine Terz, 4H = große Terz. Intervalle von Nicht-Akkordtönen stehen als Optionstöne (9, 11, 13). Klavier- und Rhodes-Samples: <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> (Frank Wen), Lizenz CC BY 3.0.</p>
+<div id="pv" hidden></div>
+<p class="note">Deutsche Notennamen: H = engl. B, Bb = deutsches B. Schritte: H = Halbton, G = Ganzton, 3H = kleine Terz, 4H = große Terz. Intervalle von Nicht-Akkordtönen stehen als Optionstöne (9, 11, 13). Klavier- und Rhodes-Samples: <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> (Frank Wen), Lizenz CC BY 3.0.</p>
 </main></div>
 <script>
 {
@@ -164,7 +169,7 @@ function tok(t){t=t.split('=')[0];const m=t.match(/^(bb|b|#)?(\d+)$/);const a=m[
 function nm(l,acc){const L=LET[l];
  if(acc===0)return L;
  if(acc>0)return L+'is'.repeat(acc);
- if(L==='H')return acc===-1?'B':'Heses';
+ if(L==='H')return acc===-1?'Bb':'Heses';
  if(L==='E'||L==='A')return L+'s'+'es'.repeat(-acc-1);
  return L+'es'.repeat(-acc)}
 function spell(root,t){const x=tok(t),l=(root.l+x.l)%7,pc=(LPC[root.l]+root.a+x.s+120)%12;let a=((pc-LPC[l]+18)%12)-6;return{l,a,name:nm(l,a)}}
@@ -226,6 +231,60 @@ function renderChord(){const r=st.root,rn=nm(r.l,r.a),p0=rpc(r);
 }
 function fits(id){const out=[];CHL.forEach(c=>c.ctx.forEach((cx,i)=>{const j=cx.r.findIndex(x=>x.id===id);if(j>-1&&cx.r[j].tag!=='Eher nicht')out.push({k:c.k,i,n:cx.n,first:j===0})}));return out}
 
+/* ---------- Progressionen ---------- */
+// Akkordtöne und Leittöne (Terz und Septime bzw. Sexte) je Akkordtyp
+const CT={maj7:'1 3 5 7','7':'1 3 5 b7',m7:'1 b3 5 b7',m7b5:'1 b3 b5 b7',mMaj7:'1 b3 5 7',m6:'1 b3 5 6'};
+const guide=k=>CT[k].split(' ').filter((_,i)=>i===1||i===3);
+// Akkord: [Stufe als Intervall zur Tonika, Akkordtyp, Stufenname, Skalen (die erste ist vorgewählt)]
+const P1=['1','maj7','I','ion lyd pdur'],P2=['2','m7','ii','dor pmol blues'],P5=['5','7','V7','mix hm5 mm7 htgt mm4'],P6=['6','7','VI7','hm5 mm7 htgt mm5'],
+ M2=['2','m7b5','iiø','mm6 hm2 loc'],M5=['5','7','V7','hm5 mm7 htgt mm5'];
+// seq: [Akkordindex, Schläge]; ohne seq bekommt jeder Akkord einen Takt
+const PROG=[
+ {id:'251',g:'Dur',n:'ii–V–I',t:'ii–V–I in Dur',c:[P2,P5,P1],seq:[[0,4],[1,4],[2,8]],txt:(K,c)=>`Die wichtigste Kadenz im Jazz. Dorisch, Mixolydisch und Ionisch haben hier dieselben Töne: ${K}.`},
+ {id:'251m',g:'Moll',min:1,n:'iiø–V–i',t:'iiø–V–i in Moll',c:[M2,M5,['1','mMaj7','i','mm1 hm1']],seq:[[0,4],[1,4],[2,8]],txt:(K,c)=>`Die Moll-Kadenz. Über ${c[1]} bringt HM5 die b9 und b13 aus ${K} mit.`},
+ {id:'1625',g:'Turnarounds',n:'I–VI7–ii–V',t:'Turnaround I–VI7–ii–V',c:[P1,P6,P2,P5],txt:(K,c)=>`Führt am Formende zurück zum Anfang. ${c[1]} ist die Zwischendominante zu ${c[2]}, deshalb HM5.`},
+ {id:'3625',g:'Turnarounds',n:'iii–VI7–ii–V',t:'Turnaround iii–VI7–ii–V',c:[['3','m7','iii','phr pmol'],P6,P2,P5],txt:(K,c)=>`Wie I–VI7–ii–V, aber ${c[0]} vertritt die Tonika. Die Grundtöne fallen durchgehend in Quinten.`},
+ {id:'1625m',g:'Turnarounds',min:1,n:'i–viø–iiø–V (Moll)',t:'Turnaround in Moll',c:[['1','m6','i','mm1 pm6 dor'],['6','m7b5','viø','mm6 hm2 loc'],M2,M5],txt:(K,c)=>`Der Turnaround in ${K}. Lokrisch #2 über ${c[1]} hat dieselben Töne wie Melodisch Moll über ${c[0]}.`},
+ {id:'tri',g:'Weitere',n:'Tritonus: ii–bII7–I',t:'Tritonus-Substitut ii–bII7–I',c:[P2,['b2','7','bII7','mm4 mix pdom'],P1],seq:[[0,4],[1,4],[2,8]],txt:(K,c,V)=>`${c[1]} ersetzt ${V}7: klingend dieselben Leittöne, und der Bass geht in Halbtönen abwärts.`},
+ {id:'blues',g:'Weitere',blues:1,n:'Blues, 12 Takte',t:'Blues, 12 Takte',c:[['1','7','I7','blues mix pmol dblues'],['4','7','IV7','mm4 mix pdom'],P5],seq:[0,1,0,0,1,1,0,0,2,1,0,2].map(i=>[i,4]),txt:(K,c)=>`Über alle zwölf Takte passt auch die ${c[0].slice(0,-1)} Blues-Skala. Die Karten zeigen für ${c[1]} und ${c[2]} akkordnahe Skalen.`}
+];
+const prog=()=>PROG.find(p=>p.id===st.prog)||PROG[0];
+const pseq=p=>p.seq||p.c.map((_,i)=>[i,4]);
+// Lesbare Tonart: z. B. cis-Moll statt des-Moll, Es-Dur statt Dis-Dur
+const KEYFIX=[{3:[2,-1],8:[5,-1],10:[6,-1]},{1:[0,1],6:[3,1],8:[4,1]}];
+const keyfix=()=>KEYFIX[prog().min?1:0][rpc(st.root)];
+function tonic(){const f=keyfix();return f?{l:f[0],a:f[1]}:st.root}
+// Akkordgrundton ohne Doppelvorzeichen, Ces und Fes (H7 statt Ces7)
+function croot(iv){const x=spell(tonic(),iv),pc=rpc(x),w=LPC.indexOf(pc);return w>-1&&(x.a<0||x.a>1)?{l:w,a:0}:{l:x.l,a:x.a}}
+function pchords(){const p=prog(),pick=(st.pick||{})[p.id]||{};
+ return p.c.map(([iv,k,deg,ids],i)=>{const r=croot(iv),list=ids.split(' ');return{r,k,deg,list,id:list.includes(pick[i])?pick[i]:list[0],name:nm(r.l,r.a)+k}})}
+function octave(p0,notes){const W=LPC,ww=26,wh=86,bw=16,bh=52;let s=p0;while(!W.includes(s%12))s--;
+ const map={},wk=[];notes.forEach(n=>map[p0+n.semi]=n);for(let k=s;wk.length<8;k++)if(W.includes(k%12))wk.push(k);
+ let keys='',dots='';
+ const dot=(k,x,y,r)=>{const n=map[k];if(!n)return;const f=n.avoid?'#b23a3a':n.char?'#e0a100':n.chord?'#3d5a80':'#9fb6cf',tc=!n.avoid&&(n.char||!n.chord)?'#141414':'#fff',fs=(r>9?10:8.5)-(n.lab.length>2?1.5:0);
+  dots+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><text x="${x}" y="${y+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${tc}">${n.lab}</text>`};
+ wk.forEach((k,i)=>{keys+=`<rect x="${i*ww}" y="0" width="${ww}" height="${wh}" rx="3" fill="#fff" stroke="#444"/>`;dot(k,i*ww+ww/2,wh-13,10)});
+ wk.forEach((k,i)=>{if(i<7&&wk[i+1]-k===2){const x=(i+1)*ww;keys+=`<rect x="${x-bw/2}" y="0" width="${bw}" height="${bh}" rx="2" fill="#1b1b1b"/>`;dot(k+1,x,bh-12,8)}});
+ return `<svg viewBox="-1 -1 ${8*ww+2} ${wh+2}" role="img" aria-label="Klaviatur: ${notes.map(n=>nm(n.sp.l,n.sp.a)).join(' ')}">${keys}${dots}</svg>`}
+function renderProg(){const p=prog(),T=tonic(),tn=nm(T.l,T.a),cs=pchords(),v=spell(T,'5');
+ const K=p.min?tn[0].toLowerCase()+tn.slice(1)+'-Moll':p.blues?'Blues in '+tn:tn+'-Dur';
+ const gs=[...new Set(PROG.map(x=>x.g))],sq=pseq(p);
+ $('pv').innerHTML=`<h2>${p.t}</h2><p class="sub"><b>${K}</b> · ${p.txt(K,cs.map(c=>c.name),v.name)}</p>
+ <div class="pk">${gs.map(g=>`<div><b>${g}</b><div class="chips">${PROG.filter(x=>x.g===g).map(x=>`<button data-prog="${x.id}" class="${x===p?'on':''}" aria-pressed="${x===p}">${x.n}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="play"><div class="pcol"><button id="pplay" class="go">▶&nbsp; Abspielen</button>
+ <label class="sndsel">Klang <select id="psnd" aria-label="Klang"><option value="piano">Klavier</option><option value="rhodes">Rhodes</option><option value="sine">Sinus</option></select></label></div>
+ <div class="popt"><label>Tempo <input type="range" id="bpm" min="50" max="200" step="5" value="${st.bpm||100}"><output id="bpmv">${st.bpm||100}</output></label><label><input type="checkbox" id="loop" ${st.loop===0?'':'checked'}> Schleife</label></div></div>
+ ${sq.length>cs.length?`<div class="bars">${sq.map(([i],j)=>`<div data-bar="${j}">${cs[i].name}</div>`).join('')}</div>`:''}
+ <div class="pcs">${cs.map((c,i)=>{const m=ALL.find(x=>x.id===c.id),rn=nm(c.r.l,c.r.a);
+  return`<div class="pcd" data-card="${i}"><div class="t"><b>${c.name}</b><span>${c.deg}</span></div><div class="s">${rn} ${short(m)}</div>${octave(rpc(c.r),cnotes(c.r,m,{ct:CT[c.k]}))}<div class="g">Leittöne: ${guide(c.k).map(t=>`<b>${spell(c.r,t).name}</b> (${t})`).join(' · ')}</div><div class="chips">${c.list.map(id=>`<button data-pick="${id}" data-pi="${i}" class="${id===c.id?'on':''}" aria-pressed="${id===c.id}">${short(ALL.find(x=>x.id===id))}</button>`).join('')}</div></div>`}).join('')}</div>
+ ${document.querySelector('#sv .legend').outerHTML}`;
+ uiPlay();mark()}
+const short=m=>m.name.replace(/ \(.*/,'');
+function mark(){const j=sess&&sess.prog?sess.at:-1,ci=j>-1?pseq(prog())[j][0]:-1;
+ document.querySelectorAll('#pv [data-card]').forEach(x=>x.classList.toggle('now',+x.dataset.card===ci));
+ document.querySelectorAll('#pv [data-bar]').forEach(x=>x.classList.toggle('now',+x.dataset.bar===j))}
+const save=()=>{try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){}};
+
 /* ---------- Zustand ---------- */
 const DEFROOT=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
 const ENH={1:[0,1],3:[1,1],6:[4,-1],8:[4,1],10:[5,1]};
@@ -233,16 +292,16 @@ let st={id:'ion',root:{l:0,a:0}};
 const $=i=>document.getElementById(i);
 
 function render(){
- const m=ALL.find(x=>x.id===st.id)||ALL[0],r=st.root,rn=nm(r.l,r.a),p0=rpc(r);
+ const pro=st.view==='prog',m=ALL.find(x=>x.id===st.id)||ALL[0],r=pro?tonic():st.root,rn=nm(r.l,r.a),p0=rpc(r);
  const notes=m.deg.map(t=>({t,sp:spell(r,t),semi:tok(t).s,chord:m.ct.includes(t),avoid:m.av.includes(t),char:m.ch.includes(t)}));
  notes.forEach(n=>n.lab=n.t.includes('=')?n.t.split('=')[1]:n.chord?n.t:(TENS[n.t]||n.t));
  // Navigation
- const tool=st.view==='chord';
- $('nav').innerHTML=`<section><h3>Werkzeuge</h3><button data-tool="chord" class="${tool?'on':''}">Akkord → Skala</button></section>`+SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${!tool&&x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
+ const chv=st.view==='chord',tool=chv||pro;
+ $('nav').innerHTML=`<section><h3>Werkzeuge</h3><button data-tool="chord" class="${chv?'on':''}">Akkord → Skala</button><button data-tool="prog" class="${pro?'on':''}">Progressionen</button></section>`+SYS.map(s=>`<section><h3>${s.name}</h3>${s.modes.map(x=>`<button data-id="${x.id}" class="${!tool&&x.id===m.id?'on':''}">${x.st?`<span>${ROM[x.st-1]}</span>`:''}${x.name}</button>`).join('')}</section>`).join('');
  // Grundtöne
- $('roots').innerHTML=DEFROOT.map(([l,a])=>{const pc=(LPC[l]+a+12)%12;return`<button data-l="${l}" data-a="${a}" class="${pc===p0?'on':''}">${pc===p0?rn:nm(l,a)}</button>`}).join('')+(ENH[p0]||r.a!==DEFROOT[p0][1]||r.l!==DEFROOT[p0][0]?`<button class="enh" id="enh">enharmonisch</button>`:'');
- $('sv').hidden=tool;$('cv').hidden=!tool;
- if(tool){renderChord();cur={notes,p0,m};try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(e){};return}
+ $('roots').innerHTML=DEFROOT.map(([l,a])=>{const pc=(LPC[l]+a+12)%12;return`<button data-l="${l}" data-a="${a}" class="${pc===p0?'on':''}">${pc===p0?rn:nm(l,a)}</button>`}).join('')+(!(pro&&keyfix())&&(ENH[p0]||r.a!==DEFROOT[p0][1]||r.l!==DEFROOT[p0][0])?`<button class="enh" id="enh">enharmonisch</button>`:'');
+ $('sv').hidden=tool;$('cv').hidden=!chv;$('pv').hidden=!pro;
+ if(tool){cur={notes,p0,m};pro?renderProg():renderChord();save();return}
  // Titel
  $('title').textContent=`${rn} ${m.name}`;
  let sub=`Akkord: ${rn}${m.chord}`;
@@ -331,7 +390,8 @@ function sine(out,k,t0,dur,vel){const c=ac,o=c.createOscillator(),g=c.createGain
 function voice(out,k,t0,dur,vel){const snd=st.snd||'rhodes';if(snd==='sine')return sine(out,k,t0,dur,vel);return sampler(snd,out,k,t0,dur,vel)}
 function stopPlay(){if(!sess)return;const s=sess;sess=null;clearTimeout(s.tm);try{s.out.gain.cancelScheduledValues(ac.currentTime);s.out.gain.setTargetAtTime(0,ac.currentTime,.06);s.drone.forEach(o=>o.stop(ac.currentTime+.4));setTimeout(()=>s.out.disconnect(),600)}catch(e){}uiPlay()}
 function uiPlay(){const b=$('play'),ops=st.ops||{scale:1};b.classList.toggle('on',!!sess);b.innerHTML=sess?'■&nbsp; Stopp':'▶&nbsp; Abspielen';b.disabled=!sess&&!ops.scale&&!ops.chord&&!ops.drone;
- document.querySelectorAll('.opts button[data-op]').forEach(x=>x.setAttribute('aria-pressed',!!ops[x.dataset.op]));$('snd').value=st.snd||'rhodes'}
+ document.querySelectorAll('.opts button[data-op]').forEach(x=>x.setAttribute('aria-pressed',!!ops[x.dataset.op]));$('snd').value=st.snd||'rhodes';
+ const pb=$('pplay');if(pb){pb.disabled=false;pb.classList.toggle('on',!!sess);pb.innerHTML=sess?'■&nbsp; Stopp':'▶&nbsp; Abspielen';$('psnd').value=st.snd||'rhodes';mark()}}
 function play(){const c=A(),ops=st.ops||{scale:1},t=c.currentTime+.08,out=c.createGain();out.gain.value=1;
  const comp=c.createDynamicsCompressor();out.connect(comp).connect(c.destination);
  sess={out,drone:[],tm:0};const step=.34,p0=cur.p0;let len=0;
@@ -344,12 +404,36 @@ function play(){const c=A(),ops=st.ops||{scale:1},t=c.currentTime+.08,out=c.crea
  uiPlay()}
 $('snd').onchange=e=>{st.snd=e.target.value;if(sess)stopPlay();uiPlay();if(st.snd!=='sine'){try{A();loadSet(st.snd)}catch(err){}}try{localStorage.setItem('scale-syllabus',JSON.stringify(st))}catch(err){}};
 $('play').onclick=async()=>{try{if(sess)return stopPlay();A();const snd=st.snd||'rhodes';if(snd!=='sine'&&!BUF[snd]?.[60]){const b=$('play');b.disabled=true;b.innerHTML='Lädt …';await loadSet(snd);b.disabled=false}play()}catch(e){uiPlay()}};
+// Progression: Schlag für Schlag vorausgeplant, damit Tempo und Schleife im Lauf änderbar sind
+function playProg(){const c=A(),out=c.createGain(),comp=c.createDynamicsCompressor();out.connect(comp).connect(c.destination);
+ const s=sess={out,drone:[],tm:0,prog:1,at:-1};let j=0,beat=0,next=c.currentTime+.1;
+ const put=(pc,lo)=>lo+((pc-lo)%12+12)%12;
+ const tick=()=>{if(sess!==s)return;const sq=pseq(prog());
+  if(next<c.currentTime)next=c.currentTime+.05;
+  while(next<c.currentTime+(document.hidden?1.6:.15)){
+   if(j>=sq.length){if(st.loop===0){s.tm=setTimeout(stopPlay,(next-c.currentTime)*1000);return}j=0}
+   const spb=60/(st.bpm||100),[ci,len]=sq[j],ch=pchords()[ci],p=rpc(ch.r),t=CT[ch.k].split(' ').map(x=>p+tok(x).s);
+   if(beat%4===0){t.slice(1).forEach(x=>voice(out,put(x,-3),next,spb*3.6,.5));voice(out,put(p,-17),next,spb*1.8,.8)}
+   if(beat%4===2)voice(out,put(t[2],-17),next,spb*1.8,.65);
+   if(beat===0){const a=j;setTimeout(()=>{if(sess===s){s.at=a;mark()}},Math.max(0,next-c.currentTime)*1000)}
+   next+=spb;if(++beat>=len){beat=0;j++}}
+  s.tm=setTimeout(tick,30)};
+ tick();uiPlay()}
+async function startProg(){if(sess)return stopPlay();A();const snd=st.snd||'rhodes';
+ if(snd!=='sine'&&!BUF[snd]?.[60]){const b=$('pplay');b.disabled=true;b.innerHTML='Lädt …';await loadSet(snd);if(sess||st.view!=='prog')return;uiPlay()}
+ playProg()}
+document.addEventListener('input',e=>{if(e.target.id==='bpm'){st.bpm=+e.target.value;$('bpmv').textContent=st.bpm;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='loop'){st.loop=e.target.checked?1:0;save()}
+ else if(e.target.id==='psnd'){$('snd').value=e.target.value;$('snd').onchange({target:e.target})}});
 function stopDrone(){stopPlay()}
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.id){st.id=b.dataset.id;st.view='scale';stopPlay();render();scrollTo(0,0)}
- else if(b.dataset.tool){st.view='chord';stopPlay();render();scrollTo(0,0)}
+ else if(b.dataset.tool){st.view=b.dataset.tool;stopPlay();render();scrollTo(0,0)}
+ else if(b.id==='pplay')startProg().catch(()=>uiPlay());
+ else if(b.dataset.prog){stopPlay();st.prog=b.dataset.prog;render()}
+ else if(b.dataset.pick){const id=prog().id;st.pick={...(st.pick||{})};st.pick[id]={...(st.pick[id]||{}),[b.dataset.pi]:b.dataset.pick};render()}
  else if(b.dataset.ch){st.ch=b.dataset.ch;st.ctx=0;render()}
  else if(b.dataset.ctx!==undefined){st.ctx=+b.dataset.ctx;render()}
  else if(b.dataset.open){st.id=b.dataset.open;st.view='scale';render();scrollTo(0,0)}
