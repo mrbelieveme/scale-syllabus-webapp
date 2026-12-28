@@ -13,7 +13,7 @@ Auf dem iPad/iPhone in Safari: Teilen → „Zum Home-Bildschirm“.
 - Alle Modi derselben Muttertonleiter in einer Tabelle, anklickbar
 - Abspielen: Grundton (Bordun), Akkord, Skala – einzeln oder kombiniert; Klang Klavier, Rhodes oder Sinus
 - Akkord → Skala: Akkordtyp und Kontext wählen (z. B. G7 nach Moll), passende Skalen als Rangliste mit Begründung; in jeder Skala „Passt über“
-- Progressionen: ii–V–I in Dur und Moll, Turnarounds, Tritonus-Substitut und Blues in allen Tonarten; pro Akkord wählbare Skala und Leittöne, Abspielen mit Tempo und Schleife
+- Quintenzirkel mit Unterkapiteln: Tonart (leitereigene Akkorde), Quintfall (Dominantkette, ii–V–I, Tritonus-Substitut), Moll (drei Moll-Formen, Parallele und Variante); jedes Feld anklickbar, mit Hörbeispielen
 - Leadsheet: eigene Stücke eingeben (4 Takte pro Zeile, Tastatur oder Dropdown), Skalenvorschläge für jeden Akkord, Formteile, Wiederholungen, Transposition und Wiedergabe
 - Bibliothek: 14 Jazz-Standards als Akkordfolgen (ohne Melodie und Text) und eigene Stücke, gespeichert im Browser
 - Läuft nach dem ersten Laden auch offline
