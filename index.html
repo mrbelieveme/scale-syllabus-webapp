@@ -90,7 +90,7 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 @media(max-width:1080px){.bar .cc{scroll-margin-bottom:50vh}.lsp{grid-template-columns:minmax(0,1fr)}.lin{top:auto;bottom:0;max-height:48vh;border:1px solid var(--line);box-shadow:0 -6px 20px #0003;z-index:2}.lin .x{display:block}.lin.off{display:none}.lsc{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}.lsc h5,.lsc p{grid-column:1/-1}}
 @media(max-width:600px){.sheet{padding:24px 6px 4px}.bar{flex-direction:column;min-height:58px;padding-left:3px}.bar .cc{flex:none}.bar .cc b{font-size:15px}.bar .cc small{font-size:10.5px}.bar .cc em{font-size:10px}}
 .qch{margin-bottom:4px}.q2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:1000px){.q2{grid-template-columns:minmax(0,1fr)}}.qz{display:block;width:100%;max-width:620px;margin:0 auto}.qz text{text-anchor:middle;font-family:Inter,sans-serif}.qz .qf text:first-of-type{font-family:"Space Grotesk",sans-serif}.qz .qt{font-family:"Space Grotesk",sans-serif;fill:currentColor}.qz .qm{fill:var(--mut)}.qf{cursor:pointer;outline:0}.qf path{stroke:var(--line);stroke-width:1.5}.qf:hover path{filter:brightness(.94)}.qf:focus-visible path{stroke:var(--ink);stroke-width:4}.qf.now path{stroke:var(--avoid);stroke-width:6}.qleg{justify-content:center}.qh{text-align:center;font-size:13px;color:var(--mut);margin:8px 0 0}
-.qx{background:var(--soft);border-radius:12px;padding:16px}.qx h5{font:600 15px/1.3 Inter,sans-serif;margin:18px 0 6px}.qx h5:first-child{margin-top:0}.qx p{margin:6px 0;font-size:14px}.qx table{font-size:14px}.qx td{padding:6px 6px 6px 0}.qx small{color:var(--mut)}.qa{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}.qpl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:"Space Grotesk",sans-serif;font-size:16px}.qpl i{font-style:normal;color:var(--chord);width:1em}.qpl b{font-weight:500}.qpl b.now{background:var(--chord);color:#fff;border-radius:4px;box-shadow:0 0 0 3px var(--chord)}.qs{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;align-items:center;font-size:13px;color:var(--mut)}.qs label{display:flex;gap:8px;align-items:center}.qs input{accent-color:var(--chord);width:120px}
+.qx{background:var(--soft);border-radius:12px;padding:16px}.qx h5{font:600 15px/1.3 Inter,sans-serif;margin:18px 0 6px}.qx h5:first-child{margin-top:0}.qx p{margin:6px 0;font-size:14px}.qx table{font-size:14px}.qx td{padding:6px 6px 6px 0}.qx small{color:var(--mut)}.qa{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}.qpl span{white-space:normal;line-height:1.55;min-width:0}.qpl b{white-space:nowrap}.qpl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:"Space Grotesk",sans-serif;font-size:16px}.qpl+.qpl{margin-top:6px}.qpl i{flex:none;font-style:normal;color:var(--chord);width:1em}.qpl b{font-weight:500}.qpl b.now{background:var(--chord);color:#fff;border-radius:4px;box-shadow:0 0 0 3px var(--chord)}.qs{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;align-items:center;font-size:13px;color:var(--mut)}.qs label{display:flex;gap:8px;align-items:center}.qs input{accent-color:var(--chord);width:120px}
 </style></head><body>
 <header><div><h1>SCALE SYLLABUS</h1><p>Jazz-Skalen systematisch, in allen Tonarten</p></div></header>
 <div class="wrap">
@@ -387,15 +387,17 @@ function playProg(qi){const c=A(),out=c.createGain(),comp=c.createDynamicsCompre
  const s=sess={out,drone:[],tm:0,qp:qi};let j=0,beat=0,next=c.currentTime+.1;
  const put=(pc,lo)=>lo+((pc-lo)%12+12)%12;
  const lead=st.view==='lead',me=lead?song.m:4;
- const seq=()=>lead?order().map(e=>({len:e.len,e,r:e.c&&e.c.r,b:e.c&&e.c.b,t:e.c&&e.c.vo})):QP[qi].map(([r,k,q],s)=>({len:4,r,t:LT[k][1].split(' '),e:{q,s}}));
+ const seq=()=>lead?order().map(e=>({len:e.len,e,r:e.c&&e.c.r,b:e.c&&e.c.b,t:e.c&&e.c.vo})):QP[qi].map(([r,k,q,id],s)=>({len:4,r,t:LT[k][1].split(' '),sc:id&&[...ALL.find(m=>m.id===id).deg.map(x=>tok(x).s),12],e:{q,s}}));
  let sq=seq();const tick=()=>{if(sess!==s)return;
   if(next<c.currentTime)next=c.currentTime+.05;
   while(next<c.currentTime+(document.hidden?1.6:.15)){
    if(beat===0)sq=seq();if(!sq.length)return stopPlay();if(j>=sq.length){if(st.loop===0||!lead){s.tm=setTimeout(stopPlay,(next-c.currentTime)*1000);return}j=0}
    const spb=60/(st.bpm||100),ch=sq[j],len=ch.len,p=ch.r?rpc(ch.r):0,t=ch.r?ch.t.map(x=>p+tok(x).s):null,dur=Math.min(len,me);
-   if(t&&beat%me===0){t.slice(1).forEach(x=>voice(out,put(x,-3),next,spb*dur*.9,.5));voice(out,put(ch.b?rpc(ch.b):p,-17),next,spb*Math.min(2,dur)*.9,.8)}
-   if(t&&beat%me===2)voice(out,put(ch.b?rpc(ch.b):p+tok(ch.t.find(x=>/5$/.test(x))||'1').s,-17),next,spb*(me-2)*.9,.65);
-   if(beat===0){setTimeout(()=>{if(sess===s){s.now=ch.e;mark()}},Math.max(0,next-c.currentTime)*1000)}
+   if(ch.sc){if(beat===0){voice(out,put(p,-17),next,spb*3.6,.6);ch.sc.forEach((x,n)=>{const at=next+n*spb/2;voice(out,p+x,at,spb*.7,.8);
+     if(ch.e.q[0]==='*')setTimeout(()=>{if(sess===s){s.now={...ch.e,q:ch.e.q[1]+(p+x)*7%12};mark()}},Math.max(0,at-c.currentTime)*1000)})}}
+   else if(t&&beat%me===0){t.slice(1).forEach(x=>voice(out,put(x,-3),next,spb*dur*.9,.5));voice(out,put(ch.b?rpc(ch.b):p,-17),next,spb*Math.min(2,dur)*.9,.8)}
+   if(t&&!ch.sc&&beat%me===2)voice(out,put(ch.b?rpc(ch.b):p+tok(ch.t.find(x=>/5$/.test(x))||'1').s,-17),next,spb*(me-2)*.9,.65);
+   if(beat===0&&!(ch.sc&&ch.e.q[0]==='*')){setTimeout(()=>{if(sess===s){s.now=ch.e;mark()}},Math.max(0,next-c.currentTime)*1000)}
    next+=spb;if(++beat>=len){beat=0;j++}}
   s.tm=setTimeout(tick,30)};
  tick();uiPlay()}
@@ -437,7 +439,7 @@ const qp=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)].map(x=>+x
 const qseg=(r1,r2,a,b)=>`M${qp(r2,a)}A${r2} ${r2} 0 0 1 ${qp(r2,b)}L${qp(r1,b)}A${r1} ${r1} 0 0 0 ${qp(r1,a)}Z`;
 // o: {D:{Feld:[Farbe,Stufe,Name]}, M:{…}, post:SVG, in:Beschriftung innen}
 function qring(o){const e=qst().e;let g='';
- for(let i=0;i<12;i++)['D','M'].forEach(k=>{const D=k==='D',h=o[k]&&o[k][i],c=h&&h[0],dark=c===QB,[r1,r2,rt]=D?[178,250,214]:[112,178,145],[x,y]=qp(rt,i*30);
+ for(let i=0;i<12;i++)['D','M'].forEach(k=>{const D=k==='D',h=o[k]&&o[k][i],c=h&&h[0],dark=c===QB||c===QRAMP[6],[r1,r2,rt]=D?[178,250,214]:[112,178,145],[x,y]=qp(rt,i*30);
   let n=h&&h[2]||(D?(i===6?'Fis/Ges':nm(...QD[i])):o.inn?o.inn(i):i===6?'dis/es':qlow(nm(...QMI[i])));const fs=(D?26:18)-(n.length>5?(D?8:4):n.length>3?3:0),f=dark?'#fff':c&&c[0]==='#'?'#141414':'currentColor';
   g+=`<g class="qf" data-q="${k}${i}" role="button" tabindex="0" aria-label="${n}${h?', '+h[1]:''}"><path d="${qseg(r1,r2,i*30-15,i*30+15)}" fill="${c||(D?'var(--bg)':'var(--soft)')}"/><text x="${x}" y="${y+fs*.35-(h&&h[1]?(D?9:8):0)}" font-size="${fs}" font-weight="${D?700:600}" fill="${f}">${n}</text>${h&&h[1]?`<text x="${x}" y="${y+(D?19:16)}" font-size="${D?14:12.5}" font-weight="600" fill="${f}">${h[1]}</text>`:''}</g>`});
  for(let i=0;i<12;i++){const[x,y]=qp(269,i*30),[n,s]=qsig(i,0);g+=`<text x="${x}" y="${y+5}" font-size="14" class="qm">${i===6?'6♯/6♭':n+s}</text>`}
@@ -445,9 +447,12 @@ function qring(o){const e=qst().e;let g='';
 const qmid=(a,b)=>`<text y="0" font-size="32" font-weight="700" class="qt">${a}</text><text y="24" font-size="13" class="qm">${b}</text>`;
 const qframe=(a,b)=>`<path d="${qseg(109,253,a,b)}" fill="none" stroke="var(--ink)" stroke-width="4"/>`;
 const qleg=l=>`<div class="legend qleg">${l.map(([c,t])=>`<span><svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="${c}"/></svg>${t}</span>`).join('')}</div>`;
-// Hörbeispiele: [Grundton, Akkordtyp, Zirkelfeld]
+const QDEG=['1','5','2','6','3','7','#4','b2','b6','b3','b7','4'],QRAMP=['#e6edf4','#cbd8e6','#b0c4d8','#93adc8','#7896b6',QB,'#22344c'];
+// Grundton eines Feldes; Feld 6 heißt in Kreuztonarten Fis, in b-Tonarten Ges
+const qfld=(k,q)=>{const i=md(k);return qmaj(i,i===6&&(q.i===6?q.e:q.i>6))};
+// Hörbeispiele: [Grundton, Akkordtyp, Zirkelfeld, Skala statt Akkord]; Feld '*D' oder '*M': Feld jedes einzelnen Tons
 let QP=[];
-const qplay=c=>{QP.push(c);return`<button class="qpl" data-qp="${QP.length-1}"><i>▶</i><span>${c.map(([r,k],j)=>`<b data-s="${j}">${qn(r)}${k}</b>`).join(' → ')}</span></button>`};
+const qplay=c=>{QP.push(c);return`<button class="qpl" data-qp="${QP.length-1}"><i>▶</i><span>${c.map(([r,k,,id],j)=>`<b data-s="${j}">${id?(c.every(x=>x[3]&&x[0]===r)?'':qn(r)+' ')+short(ALL.find(m=>m.id===id)):qn(r)+k}</b>`).join(' → ')}</span></button>`};
 const qlink=(r,id)=>`<button class="qa" data-qs="${id}" data-ql="${r.l},${r.a}">${short(ALL.find(m=>m.id===id))}</button>`;
 const qeq=(a,b)=>qn(a)===qn(b)?qn(a):`${qn(a)} (= ${qn(b)})`;
 const QCH=[
@@ -474,7 +479,65 @@ const QCH=[
   return{t:K+'-Moll',s:`Dieselben Vorzeichen wie ${P}-Dur. Die Dominante ${qn(V)}7 kommt aus harmonisch Moll.`,o,l:[[QB,'Moll-Tonika'],[QL,'leitereigene Akkorde'],[QA,'V7 aus harmonisch Moll']],
    p:`<h5>Drei Moll-Formen</h5><table>${F.map(([a,id,f,k,x])=>`<tr><td><button class="qa" data-qs="${id}" data-ql="${T.l},${T.a}">${a}</button></td><td>${f}<br><small>${x}</small></td><td><b>${qn(V)}${k}</b><br><small>auf V</small></td></tr>`).join('')}</table>
    <h5>Verwandte Tonarten</h5><p><b>${P}-Dur</b> (Parallele): gleiche Vorzeichen, gleiches Zirkelfeld<br><b>${VA}-Dur</b> (Variante): gleicher Grundton, drei Felder weiter im Uhrzeigersinn</p>
-   <h5>Moll-Kadenz anhören</h5>${qplay([[s('2'),'m7b5','M'+md(i+2)],[V,'7','D'+md(i+4)],[T,'mMaj7','M'+i]])}`}}}
+   <h5>Moll-Kadenz anhören</h5>${qplay([[s('2'),'m7b5','M'+md(i+2)],[V,'7','D'+md(i+4)],[T,'mMaj7','M'+i]])}`}}},
+ // Eigener Zirkel: außen Dur, innen Moll mit demselben Grundton. Akkord k Felder rechts der Tonika ↔ anderes Geschlecht k Felder links
+ {id:'neg',n:'Negative Harmonie',d(q){const i=q.i,T=qmaj(i,q.e),K=qn(T),s=t=>qsimp(spell(T,t)),n=t=>t==='1'?K:qn(s(t)),o={D:{},M:{}};
+  for(let k=0;k<12;k++)o.M[k]=['var(--soft)','',qn(qfld(k,q))+'m'];
+  const L=[['I','1','','1','m','i',0],['ii','2','m','b7','','bVII',2],['iii','3','m','b6','','bVI',4],['IV','4','','5','m','v',-1],['V','5','','4','m','iv',1],['vi','6','m','b3','','bIII',3]];
+  L.forEach(([g,t,a,u,b,,k])=>{o[a?'M':'D'][md(i+k)]=[a?QL:QB,g,n(t)+a];o[b?'M':'D'][md(i-k)]=[QA,'aus '+n(t)+a,n(u)+b]});
+  const an=k=>(i+k)*30,ln=(k,two)=>`<path d="M${qp(104,an(k))}L${qp(104,an(-k))}" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#qn)"${two?' marker-start="url(#qn)"':''}/>`,ax=(a,b,x)=>`<path d="M${qp(a,an(x))}L${qp(b,an(x))}" stroke="${QR}" stroke-width="4" stroke-dasharray="10 7"/>`;
+  o.post=`<defs><marker id="qn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${ax(108,0,0)}${ax(0,108,6)}${ln(1,1)}${[2,3,4].map(k=>ln(k)).join('')}`;
+  const V=s('5'),F=s('4'),D=k=>'D'+md(i+k),M=k=>'M'+md(i+k);
+  return{t:'Negative Harmonie in '+K,s:`Jeder Akkord springt gleich viele Felder auf die andere Seite von ${K}. Aus Dur wird Moll, aus Moll wird Dur.`,o,l:[[QB,`${K}-Dur: Durakkorde`],[QL,`${K}-Dur: Mollakkorde`],[QA,'negative Akkorde'],[QR,'Spiegelachse']],
+   p:`<h5>Akkordpaare</h5><table><tr><td></td><td><small>Original</small></td><td><small>negativ</small></td><td></td></tr>${[...L,['vii°','7','°','2','°','ii°']].map(([g,t,a,u,b,h])=>`<tr><td>${g}</td><td><b>${n(t)}${a}</b></td><td><b>${n(u)}${b}</b></td><td>${h}</td></tr>`).join('')}</table>
+   <p>Beispiel: ${qn(V)} liegt ein Feld rechts von ${K}. Sein Gegenstück liegt ein Feld links und ist Moll: ${qn(F)}m. Die verminderten Akkorde stehen nur in der Tabelle, für sie gilt diese Abzählregel nicht.</p>
+   <h5>Kadenz im Original</h5>${qplay([[T,'',D(0)],[s('6'),'m',M(3)],[s('2'),'m',M(2)],[V,'',D(1)],[T,'',D(0)]])}<h5>Dieselbe Kadenz negativ</h5>${qplay([[T,'m',M(0)],[s('b3'),'',D(-3)],[s('b7'),'',D(-2)],[F,'m',M(-1)],[T,'m',M(0)]])}
+   <h5>Praktisch: nur die Dominante tauschen</h5>${qplay([[s('2'),'m7',M(2)],[V,'7',D(1)],[T,'maj7',D(0)]])}${qplay([[s('2'),'m7',M(2)],[F,'m6',M(-1)],[T,'maj7',D(0)]])}<p>Mit Septime wird aus ${qn(V)}7 der Akkord ${qn(F)}m6.</p>`}}},
+ {id:'hell',n:'Modi: hell–dunkel',d(q){const i=q.i,T=qmaj(i,q.e),K=qn(T),s=t=>spell(T,t),o={D:{},M:{}};
+  const L=[['lyd',1,'#4'],['ion',0,''],['mix',-1,'b7'],['dor',-2,'b3'],['aeo',-3,'b6'],['phr',-4,'b2'],['loc',-5,'b5']],ab=['lyd.','ion.','mixo.','dor.','äol.','phryg.','lokr.'],key=d=>qn(qsimp(s(QDEG[md(d)])));
+  L.forEach(([id,d,x],j)=>{const f=md(i+d);o.D[f]=[QRAMP[j],ab[j],key(d)];o.M[f]=[QRAMP[j],'',x||'–']});
+  for(let k=0;k<12;k++)if(!o.M[k])o.M[k]=['var(--soft)','',' '];
+  o.post=`<defs><marker id="qh" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="${QR}"/></marker></defs><path d="M${qp(98,i*30+30)}A98 98 0 0 0 ${qp(98,i*30-146)}" fill="none" stroke="${QR}" stroke-width="4" marker-end="url(#qh)"/>`+qmid(K,'fester Grundton');
+  return{t:'Kirchentonarten auf '+K,s:'Der Grundton bleibt. Jeder Schritt gegen den Uhrzeigersinn erniedrigt einen Ton, der Klang wird dunkler.',o,l:[[QRAMP[0],'hell'],[QRAMP[6],'dunkel'],[QR,'ein weiterer Ton erniedrigt']],
+   p:`<h5>Von hell nach dunkel</h5><table><tr><td><small>Modus</small></td><td><small>neuer Ton</small></td><td><small>Töne von</small></td></tr>${L.map(([id,d,x])=>`<tr><td>${qlink(T,id)}</td><td>${x?`<b>${x}</b> (${qn(s(x))})`:'–'}</td><td>${key(d)}-Dur</td></tr>`).join('')}</table>
+   <p>Außen steht die Durtonart mit denselben Tönen, innen der Ton, der sich ändert. Ausgangspunkt ist Ionisch: Lydisch erhöht die 4, alle anderen Modi behalten die Erniedrigungen der vorigen.</p>
+   <h5>Alle sieben anhören</h5>${qplay(L.map(([id,d])=>[T,'','D'+md(i+d),id]))}`}}},
+ {id:'terz',n:'Großterzzirkel',d(q){const i=q.i,C=[0,8,4].map(d=>qfld(i+d,q)),V=C.map(r=>qsimp(spell(r,'5'))),K=qn(C[0]),f=d=>'D'+md(i+d),o={D:{}};
+  ['I','bVI','III'].forEach((g,j)=>{const d=[0,8,4][j];o.D[md(i+d)]=[QB,g,qn(C[j])];o.D[md(i+d+1)]=[QA,'V7',qn(V[j])]});
+  const pt=d=>qp(104,(i+d)*30);o.post=`<path d="M${pt(0)}L${pt(4)}L${pt(8)}Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><text y="-2" font-size="17" font-weight="700" class="qt">${C.map(qn).join(' ')}</text><text y="17" font-size="12.5" class="qm">je eine große Terz</text>`;
+  const gs=[[C[0],'maj7',f(0)],[V[1],'7',f(9)],[C[1],'maj7',f(8)],[V[2],'7',f(5)],[C[2],'maj7',f(4)],[V[0],'7',f(1)],[C[0],'maj7',f(0)]],ii=[spell(C[0],'2'),'m7',f(2)];
+  return{t:'Großterzzirkel ab '+K,s:'Drei Tonarten im Abstand einer großen Terz teilen den Zirkel in drei gleiche Teile.',o,l:[[QB,'tonale Zentren'],[QA,'ihre Dominanten']],
+   p:`<h5>Wie in Giant Steps</h5>${qplay(gs)}<p>Jedes Zentrum wird über seine eigene Dominante erreicht. Das Original beginnt in H: H, G und Es.</p>
+   <h5>Wie in Countdown</h5>${qplay([ii,...gs.slice(1)])}<p>Der Umweg ersetzt eine normale ii–V–I:</p>${qplay([ii,[V[0],'7',f(1)],gs[0]])}
+   <h5>Zentren und Dominanten</h5><table>${C.map((r,j)=>`<tr><td><b>${qn(V[j])}7 → ${qn(r)}maj7</b></td><td>${qlink(V[j],'mix')}</td><td>${qlink(r,'ion')}</td></tr>`).join('')}</table>
+   <h5>Passende Skala</h5><p>${qlink(C[0],'aug')} auf ${K}: Sie enthält genau die Töne der drei Durdreiklänge ${C.map(qn).join(', ')}.</p>`}}},
+ {id:'achse',n:'Kleinterzachsen',d(q){const i=q.i,T=qmaj(i,q.e),K=qn(T),s=t=>qsimp(spell(T,t)),n=t=>qn(s(t)),R=s('4'),f=d=>'D'+md(i+d),o={D:{}};
+  [[0,'1','1'],[3,'6','13'],[6,'b5','#11'],[9,'b3','#9']].forEach(([d,t,g])=>o.D[md(i+d)]=[QB,g,d?n(t):K]);
+  [[1,'5','5'],[4,'3','3'],[7,'b2','b9'],[10,'b7','b7']].forEach(([d,t,g])=>o.D[md(i+d)]=[QL,g,n(t)]);
+  const sq=(d,x)=>`<path d="M${[0,3,6,9].map(k=>qp(104,(i+d+k)*30)).join('L')}Z" fill="none" stroke="var(--ink)" stroke-linejoin="round" ${x}/>`,dim=['3','5','b7','b2'].map(n).join(' ');
+  o.post=sq(0,'stroke-width="3"')+sq(1,'stroke-width="2" stroke-dasharray="6 5" opacity=".6"')+`<text y="-1" font-size="21" font-weight="700" class="qt">${K}7</text><text y="17" font-size="12.5" class="qm">und Verwandte</text>`;
+  return{t:'Kleinterzachse von '+K+'7',s:`Vier Dominanten im Abstand einer kleinen Terz teilen sich denselben verminderten Akkord und dieselbe HTGT-Skala.`,o,l:[[QB,'Grundtöne der vier Dominanten'],[QL,`gemeinsamer Akkord ${n('3')}°7`]],
+   p:`<h5>Was die vier verbindet</h5><p>${K}7b9, ${n('b3')}7b9, ${n('b5')}7b9 und ${n('6')}7b9 bestehen ohne Grundton aus denselben Tönen: <b>${dim}</b>.<br>Beide Quadrate zusammen ergeben die acht Töne von ${qlink(T,'htgt')} auf ${K}, gleich ${qlink(s('3'),'gtht')} auf ${n('3')}.</p>
+   <h5>Dominante</h5>${qplay([[T,'7b9',f(0)],[R,'maj7',f(11)]])}<h5>Tritonus-Substitut</h5>${qplay([[s('b5'),'7',f(6)],[R,'maj7',f(11)]])}<h5>Backdoor</h5>${qplay([[s('b3'),'7',f(9)],[R,'maj7',f(11)]])}<h5>Zur Mollparallele</h5>${qplay([[s('6'),'7b9',f(3)],[s('2'),'m7',f(2)]])}
+   <p>${n('6')}7 löst sich meist nach ${n('2')}-Moll auf, der Parallele von ${qn(R)}-Dur.</p><p>Es gibt nur drei solche Quadrate, also nur drei verschiedene verminderte Septakkorde und drei HTGT-Skalen.</p>`}}},
+ {id:'inter',n:'Modal Interchange',d(q){const i=q.i,T=qmaj(i,q.e),K=qn(T),s=t=>qsimp(spell(T,t)),n=t=>qn(s(t)),D=d=>'D'+md(i+d),M=d=>'M'+md(i+d),o={D:{},M:{}};
+  [['D',0,'1','I'],['D',-1,'4','IV'],['D',1,'5','V'],['M',0,'6','vi'],['M',-1,'2','ii'],['M',1,'3','iii']].forEach(([r,d,t,g])=>o[r][md(i+d)]=[r==='D'?QB:QL,g,r==='D'?(d?n(t):K):qlow(n(t))]);
+  [['D',-2,'b7','bVII'],['D',-3,'b3','bIII'],['D',-4,'b6','bVI'],['M',-2,'5','v'],['M',-3,'1','i'],['M',-4,'4','iv']].forEach(([r,d,t,g])=>o[r][md(i+d)]=[QA,g,r==='D'?n(t):qlow(n(t))]);
+  o.post=qframe(i*30-45,i*30+45)+`<path d="${qseg(109,253,i*30-135,i*30-45)}" fill="none" stroke="${QR}" stroke-width="4"/>`+qmid(K,'Dur und Moll');
+  const L=[['iv','4','m6','mm1'],['iv','4','m7','dor'],['bVII','b7','7','mm4'],['bVI','b6','maj7','lyd'],['bIII','b3','maj7','ion'],['iiø','2','m7b5','loc']];
+  return{t:'Modal Interchange in '+K+'-Dur',s:`Geborgte Akkorde aus ${qlow(K)}-Moll liegen als Block drei Felder weiter links.`,o,l:[[QB,`${K}-Dur: Durakkorde`],[QL,`${K}-Dur: Mollakkorde`],[QA,`geborgt aus ${qlow(K)}-Moll`]],
+   p:`<h5>Die wichtigsten geborgten Akkorde</h5><table>${L.map(([g,t,k,id])=>`<tr><td>${g}</td><td><b>${n(t)}${k}</b></td><td>${qlink(s(t),id)}</td></tr>`).join('')}</table>
+   <h5>Backdoor-Kadenz</h5>${qplay([[s('4'),'m7',M(-4)],[s('b7'),'7',D(-2)],[T,'maj7',D(0)]])}<h5>Moll-Subdominante</h5>${qplay([[s('4'),'maj7',D(-1)],[s('4'),'m6',M(-4)],[T,'maj7',D(0)]])}
+   <h5>bVI und bVII</h5>${qplay([[s('b6'),'maj7',D(-4)],[s('b7'),'7',D(-2)],[T,'maj7',D(0)]])}<h5>Moll-Kadenz nach Dur</h5>${qplay([[s('2'),'m7b5',M(-1)],[s('5'),'7b9',D(1)],[T,'maj7',D(0)]])}`}}},
+ {id:'pent',n:'Pentatonik & Skalen',d(q){const i=q.i,T=qmaj(i,q.e),K=qn(T),s=t=>spell(T,t),n=t=>qn(s(t)),o={D:{},M:{}};
+  for(let k=0;k<12;k++){const f=md(i+k),t=QDEG[k],x=qn(k<6||k===11?s(t):qsimp(s(t)));o.D[f]=k<5?[QB,t,x]:['var(--bg)','',x];o.M[f]=k<6||k===11?[QL,t,x]:['var(--soft)','',x]}
+  o.post=`<path d="${qseg(180,253,i*30-15,i*30+135)}" fill="none" stroke="var(--ink)" stroke-width="4"/>`+qmid(K,'5 · 7 · 12 Töne');
+  const P=(a,b)=>`<tr><td><b>${n(a)}-Dur-Pent.</b></td><td>${['1 2 3 5 6'].map(z=>z.split(' ').map(y=>qn(spell(s(a),y))).join(' '))}</td><td>${b}</td></tr>`;
+  return{t:'Pentatonik und Tonleiter auf '+K,s:'Skalen sind Nachbarn im Zirkel: fünf Felder ergeben die Dur-Pentatonik, sieben die Durtonleiter.',o,l:[[QB,'außen: Dur-Pentatonik'],[QL,'innen: Durtonleiter']],
+   p:`<h5>Quinten stapeln</h5><table><tr><td>5 Felder</td><td>${qlink(T,'pdur')}</td><td>${['1','5','2','6','3'].map(n).join(' ')}</td></tr><tr><td>7 Felder</td><td>${qlink(T,'ion')}</td><td>${['4','1','5','2','6','3','7'].map(n).join(' ')}</td></tr><tr><td>12 Felder</td><td>chromatisch</td><td>alle Töne</td></tr></table>
+   <p>Zur Durtonleiter kommen ${n('4')} und ${n('7')} dazu, je ein Feld links und rechts. Zwischen ihnen liegt der Tritonus. Ohne sie hat die Pentatonik keinen Halbtonschritt.</p>
+   <h5>Anhören</h5>${qplay([[T,'','*D','pdur'],[T,'','*M','ion']])}${qplay([[s('6'),'','*D','pmol']])}<p>${n('6')}-Moll-Pentatonik hat dieselben Töne wie ${K}-Dur-Pentatonik.</p>
+   <h5>Drei Pentatoniken in ${K}-Dur</h5><table>${P('1',`über ${K}maj7`)}${P('5',`über ${K}maj7, mit 7 und 9`)}${P('4',`über ${n('4')}maj7`)}</table><p>Über ${K}maj7#11 passt die Dur-Pentatonik auf ${n('2')}, zwei Felder weiter rechts.</p>`}}}
 ];
 function renderCircle(){QP=[];const q=qst(),c=QCH.find(x=>x.id===q.ch)||QCH[0],v=c.d(q);
  $('qv').innerHTML=`<div class="chips qch" role="group" aria-label="Unterkapitel">${QCH.map(x=>`<button data-qch="${x.id}" class="${x===c?'on':''}" aria-pressed="${x===c}">${x.n}</button>`).join('')}</div>
