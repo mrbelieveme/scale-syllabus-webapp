@@ -123,7 +123,7 @@ td button{background:none;border:0;padding:0;text-decoration:underline;text-unde
 <div id="cv" hidden></div>
 <div id="qv" hidden></div>
 <div id="lv" class="lv" hidden></div>
-<p class="note">Deutsche Notennamen: H = engl. B, Bb = deutsches B. Schritte: H = Halbton, G = Ganzton, 3H = kleine Terz, 4H = große Terz. Intervalle von Nicht-Akkordtönen stehen als Optionstöne (9, 11, 13). Klavier- und Rhodes-Samples: <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> (Frank Wen), Lizenz CC BY 3.0.</p>
+<p class="note">Notennamen: B = deutsches H, Bb = deutsches B, sonst deutsch (Fis, Es, As). Schritte: H = Halbton, G = Ganzton, 3H = kleine Terz, 4H = große Terz. Intervalle von Nicht-Akkordtönen stehen als Optionstöne (9, 11, 13). Klavier- und Rhodes-Samples: <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> (Frank Wen), Lizenz CC BY 3.0.</p>
 </main></div>
 <script>
 {
@@ -175,13 +175,13 @@ const SYS=[
 const ALL=[];SYS.forEach(s=>s.modes.forEach((m,i)=>{m.sys=s;m.st=s.mother?i+1:0;ALL.push(m)}));
 
 /* ---------- Musiktheorie ---------- */
-const LET='CDEFGAH',LPC=[0,2,4,5,7,9,11],ROM=['I','II','III','IV','V','VI','VII'];
+const LET='CDEFGAB',LPC=[0,2,4,5,7,9,11],ROM=['I','II','III','IV','V','VI','VII'];
 const NUM={1:[0,0],2:[1,2],3:[2,4],4:[3,5],5:[4,7],6:[5,9],7:[6,11],9:[1,2],11:[3,5],13:[5,9]};
 function tok(t){t=t.split('=')[0];const m=t.match(/^(bb|b|#)?(\d+)$/);const a=m[1]==='bb'?-2:m[1]==='b'?-1:m[1]==='#'?1:0;const[l,s]=NUM[m[2]];return{l,s:s+a}}
 function nm(l,acc){const L=LET[l];
  if(acc===0)return L;
  if(acc>0)return L+'is'.repeat(acc);
- if(L==='H')return acc===-1?'Bb':'Heses';
+ if(L==='B')return L+'b'.repeat(-acc);
  if(L==='E'||L==='A')return L+'s'+'es'.repeat(-acc-1);
  return L+'es'.repeat(-acc)}
 function spell(root,t){const x=tok(t),l=(root.l+x.l)%7,pc=(LPC[root.l]+root.a+x.s+120)%12;let a=((pc-LPC[l]+18)%12)-6;return{l,a,name:nm(l,a)}}
@@ -507,7 +507,7 @@ const QCH=[
   const pt=d=>qp(104,(i+d)*30);o.post=`<path d="M${pt(0)}L${pt(4)}L${pt(8)}Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><text y="-2" font-size="17" font-weight="700" class="qt">${C.map(qn).join(' ')}</text><text y="17" font-size="12.5" class="qm">je eine große Terz</text>`;
   const gs=[[C[0],'maj7',f(0)],[V[1],'7',f(9)],[C[1],'maj7',f(8)],[V[2],'7',f(5)],[C[2],'maj7',f(4)],[V[0],'7',f(1)],[C[0],'maj7',f(0)]],ii=[spell(C[0],'2'),'m7',f(2)];
   return{t:'Großterzzirkel ab '+K,s:'Drei Tonarten im Abstand einer großen Terz teilen den Zirkel in drei gleiche Teile.',o,l:[[QB,'tonale Zentren'],[QA,'ihre Dominanten']],
-   p:`<h5>Wie in Giant Steps</h5>${qplay(gs)}<p>Jedes Zentrum wird über seine eigene Dominante erreicht. Das Original beginnt in H: H, G und Es.</p>
+   p:`<h5>Wie in Giant Steps</h5>${qplay(gs)}<p>Jedes Zentrum wird über seine eigene Dominante erreicht. Das Original beginnt in B: B, G und Es.</p>
    <h5>Wie in Countdown</h5>${qplay([ii,...gs.slice(1)])}<p>Der Umweg ersetzt eine normale ii–V–I:</p>${qplay([ii,[V[0],'7',f(1)],gs[0]])}
    <h5>Zentren und Dominanten</h5><table>${C.map((r,j)=>`<tr><td><b>${qn(V[j])}7 → ${qn(r)}maj7</b></td><td>${qlink(V[j],'mix')}</td><td>${qlink(r,'ion')}</td></tr>`).join('')}</table>
    <h5>Passende Skala</h5><p>${qlink(C[0],'aug')} auf ${K}: Sie enthält genau die Töne der drei Durdreiklänge ${C.map(qn).join(', ')}.</p>`}}},
@@ -570,8 +570,8 @@ function qual(s){s=s.replace(/[()\s,]/g,'').replace(/♭/g,'b').replace(/♯/g,'
  s=m+s;return s in LT?s:null}
 const NOTE=/^([A-Ha-h])(is|es|s(?!us)|#|b|♯|♭)?/;
 function note(s){const m=s.match(NOTE);if(!m)return null;const L=m[1].toUpperCase();let x=m[2]||'';if(x==='s'&&L!=='E'&&L!=='A')x='';
- // B ohne Zusatz gilt wie im Real Book als H; das B heißt hier immer Bb
- return{l:L==='B'?6:LET.indexOf(L),a:/^(is|#|♯)$/.test(x)?1:x?-1:0,n:1+x.length}}
+ // B ohne Zusatz ist wie im Real Book das deutsche H; H wird bei der Eingabe weiter verstanden
+ return{l:L==='H'?6:LET.indexOf(L),a:/^(is|#|♯)$/.test(x)?1:x?-1:0,n:1+x.length}}
 const PC={};
 function parse(s){if(s in PC)return PC[s];let r=null,t=s.trim(),bs=null;const sl=t.match(/\/([A-Ha-h](?:is|es|s|#|b)?)$/);if(sl){bs=note(sl[1]);t=t.slice(0,sl.index)}
  const n=note(t);if(n){const q=qual(t.slice(n.n));if(q!==null)r={r:{l:n.l,a:n.a},q,b:bs&&{l:bs.l,a:bs.a},k:LT[q][0],ct:LT[q][1],vo:(LT[q][2]||LT[q][1]).split(' ')}}
@@ -654,12 +654,12 @@ const tk=()=>song.b[sel.b].c[sel.j]||'';
 function suggest(t){const n=note(t);if(!n)return[];const R=nm(n.l,n.a),rest=t.slice(n.n).replace(/^-/,'m').replace(/\/.*/,'');let q=Object.keys(LT).filter(k=>k&&k.startsWith(rest)&&k!==rest&&!(rest==='m'&&k.startsWith('maj')));if(!rest)q=['maj7','m7','7','m7b5','6'];return q.slice(0,5).map(k=>[R+k,R+lb(k)])}
 // Rechte Spalte; das Eingabefeld bleibt beim Tippen stehen, nur der Rest wird neu gezeichnet
 function drawSide(){const a=$('lside');a.classList.toggle('off',!sel);if(!sel){a.innerHTML='<p>Tippe auf einen Takt, um einen Akkord einzugeben oder Skalen zu sehen.</p>';return}
- a.innerHTML=`<h5><label for="lin">Akkord in Takt ${sel.b+1}</label><button class="b x" data-lx="close">Fertig</button></h5><input id="lin" value="${esc(tk())}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="z. B. Cm7"><div id="linfo"></div>`;drawInfo()}
+ a.innerHTML=`<h5><label for="lin">Akkord in Takt ${sel.b+1}</label><button class="b x" data-lx="close">Fertig</button></h5><input id="lin" value="${esc(tidy(tk()))}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="z. B. Cm7"><div id="linfo"></div>`;drawInfo()}
 function drawInfo(){const t=tk(),c=parse(t),B=song.b[sel.b],ev=events(),e=evAt(ev,sel.b,sel.j);
  let h=`<div class="sug">${suggest(t).map(([v,n])=>`<button data-lx="sug" data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div>
  <div class="lsel"><label>Grundton<select id="lroot">${opt('','–',!c)}${nopts(c&&c.r)}</select></label><label>Akkordtyp<select id="lqual"${c?'':' disabled'}>${LTG.map(([g,l])=>`<optgroup label="${g}">${l.concat(g==='Dominante'?Object.keys(LT).filter(q=>!LTG.some(x=>x[1].includes(q))):[]).map(q=>opt(q,q===''?'Dur':lb(q),c&&c.q===q)).join('')}</optgroup>`).join('')}</select></label><label>Bass<select id="lbass"${c?'':' disabled'}>${opt('','–',!c||!c.b)}${nopts(c&&c.b)}</select></label></div>
  <div class="lact"><button class="b" data-lx="addc"${B.c.length>=song.m||!t||t==='%'?' disabled':''}>+ Akkord im Takt</button><button class="b" data-lx="delc"${t||B.c.length>1?'':' disabled'}>Entfernen</button></div>
- <p>${!c&&t&&t!=='%'?'<b style="color:var(--avoid)">Akkord nicht erkannt.</b> ':''}Leertaste: weiterer Akkord im Takt. Tab oder Enter: nächster Takt. %: Takt wiederholen. „B“ wird zu H, das B schreibst du Bb.</p>`;
+ <p>${!c&&t&&t!=='%'?'<b style="color:var(--avoid)">Akkord nicht erkannt.</b> ':''}Leertaste: weiterer Akkord im Takt. Tab oder Enter: nächster Takt. %: Takt wiederholen. B ist das deutsche H, das deutsche B schreibst du Bb.</p>`;
  if(e>-1){const sc=ev[e].c,rd=reading(ev,e),j=ev[e].rep?-1:sel.j,id=j<0?rd.r[0].id:chosen(sel.b,j,rd.r),rn=nm(sc.r.l,sc.r.a);
   h+=`<div class="lsc"><h5>Skalen über ${esc(cname(sc))}</h5><p>${esc(rd.why)}</p>${rd.r.map(o=>{const m=ALL.find(x=>x.id===o.id),ov={...o.o};if(sc.ct)ov.ct=sc.ct;return`<button class="lsk${o.id===id?' on':''}" data-lx="scale" data-v="${o.id}" aria-pressed="${o.id===id}"${j<0?' disabled':''}><span>${rn} ${short(m)}<i>${o.tag}</i></span>${octave(rpc(sc.r),cnotes(sc.r,m,ov))}<small>${o.txt}</small></button>`}).join('')}</div>`}
  $('linfo').innerHTML=h;drawFoot()}
